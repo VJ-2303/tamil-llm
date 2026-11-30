@@ -2,18 +2,14 @@
 
 import argparse
 from collections import defaultdict
-import glob
-import io
-import json
 import math
 
 import sentencepiece as spm
 import torch
 import torch.nn.functional as F
 from transformers import AutoTokenizer, Qwen3ForCausalLM
-import zstandard as zstd
 
-from src.config import ANACHRONISM_BLOCKLIST, TAMIL_ALLOWED_RE
+from src.utils import find_anachronism, is_pure_tamil, iter_jsonl_zst
 
 
 DEFAULT_PROMPTS: tuple[str, ...] = (
@@ -37,41 +33,34 @@ def evaluate_stratified_bpb(
     model = Qwen3ForCausalLM.from_pretrained(ckpt_dir, torch_dtype=torch.bfloat16).cuda().eval()
 
     stats: dict[str, dict[str, float]] = defaultdict(lambda: {"nll_nats": 0.0, "tokens": 0, "bytes": 0, "docs": 0})
-    paths = sorted(glob.glob(val_glob))
-    if not paths:
-        raise FileNotFoundError(f"No validation shards matched: {val_glob}")
+    for rec in iter_jsonl_zst(val_glob):
+        text = rec["text"]
+        genre = rec.get("genre", "unknown")
+        ids = sp.encode(text, out_type=int)
+        if len(ids) < 2:
+            continue
 
-    for path in paths:
-        with open(path, "rb") as fh, zstd.ZstdDecompressor().stream_reader(fh) as r:
-            for line in io.TextIOWrapper(r, encoding="utf-8"):
-                rec = json.loads(line)
-                text = rec["text"]
-                genre = rec.get("genre", "unknown")
-                ids = sp.encode(text, out_type=int)
-                if len(ids) < 2:
-                    continue
+        # Score sliding non-overlapping windows up to max_seq_len
+        total_nats = 0.0
+        scored_toks = 0
+        for start in range(0, len(ids) - 1, max_seq_len - 1):
+            chunk = ids[start : start + max_seq_len]
+            if start + max_seq_len >= len(ids) and chunk[-1] != eos_id:
+                chunk = chunk + [eos_id]
+            if len(chunk) < 2:
+                continue
+            inp = torch.tensor(chunk[:-1], dtype=torch.long, device="cuda").unsqueeze(0)
+            tgt = torch.tensor(chunk[1:], dtype=torch.long, device="cuda")
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                logits = model(input_ids=inp).logits.squeeze(0).float()
+            loss_sum = F.cross_entropy(logits, tgt, reduction="sum")
+            total_nats += float(loss_sum.item())
+            scored_toks += tgt.numel()
 
-                # Score sliding non-overlapping windows up to max_seq_len
-                total_nats = 0.0
-                scored_toks = 0
-                for start in range(0, len(ids) - 1, max_seq_len - 1):
-                    chunk = ids[start : start + max_seq_len]
-                    if start + max_seq_len >= len(ids) and chunk[-1] != eos_id:
-                        chunk = chunk + [eos_id]
-                    if len(chunk) < 2:
-                        continue
-                    inp = torch.tensor(chunk[:-1], dtype=torch.long, device="cuda").unsqueeze(0)
-                    tgt = torch.tensor(chunk[1:], dtype=torch.long, device="cuda")
-                    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-                        logits = model(input_ids=inp).logits.squeeze(0).float()
-                    loss_sum = F.cross_entropy(logits, tgt, reduction="sum")
-                    total_nats += float(loss_sum.item())
-                    scored_toks += tgt.numel()
-
-                stats[genre]["nll_nats"] += total_nats
-                stats[genre]["tokens"] += scored_toks
-                stats[genre]["bytes"] += len(text.encode("utf-8"))
-                stats[genre]["docs"] += 1
+        stats[genre]["nll_nats"] += total_nats
+        stats[genre]["tokens"] += scored_toks
+        stats[genre]["bytes"] += len(text.encode("utf-8"))
+        stats[genre]["docs"] += 1
 
     results: dict[str, dict[str, float]] = {}
     overall_nats = sum(v["nll_nats"] for v in stats.values())
@@ -124,11 +113,11 @@ def verify_script_purity(
             eos_token_id=tok.eos_token_id,
         )
         text = tok.decode(out[0], skip_special_tokens=True)
-        if not TAMIL_ALLOWED_RE.match(text):
+        if not is_pure_tamil(text):
             raise AssertionError(f"Foreign script purity violation in sample {i}: {text!r}")
-        for term in ANACHRONISM_BLOCKLIST:
-            if term in text:
-                raise AssertionError(f"Anachronism hit ({term}) in sample {i}: {text!r}")
+        hit = find_anachronism(text)
+        if hit is not None:
+            raise AssertionError(f"Anachronism hit ({hit}) in sample {i}: {text!r}")
 
     print(f"PURITY AUDIT PASSED ({num_samples} samples): 100.00% U+0B80-U+0BFF Tamil output.")
 

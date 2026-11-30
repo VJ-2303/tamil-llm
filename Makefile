@@ -35,6 +35,11 @@ SAVE_DIR           ?= checkpoints/pretrain
 PLATEAU            ?= $(SAVE_DIR)/step_05314
 ANNEAL_DIR         ?= checkpoints/anneal
 SOUP_DIR           ?= checkpoints/tamil_201m_souped
+SFT_DIR            ?= data/sft
+SFT_CKPT           ?= checkpoints/tamil_201m_sft
+SFT_EVAL_CKPT      ?= $(SFT_CKPT)/epoch_2
+DPO_CKPT           ?= checkpoints/tamil_201m_dpo
+DPO_PAIRS          ?= $(SFT_DIR)/dpo_pairs.jsonl
 EXPORT_DIR         ?= exports
 LOG_DIR            ?= logs
 LOG_FILE           ?= $(LOG_DIR)/pretrain.log
@@ -48,7 +53,38 @@ export CUDA_VISIBLE_DEVICES := 0
 export PYTHONUNBUFFERED := 1
 export HF_HUB_DISABLE_PROGRESS_BARS := 1
 
-.PHONY: help check-env tokenizer shard add-shard anneal-shard train pretrain train-bg train-stop train-log train-status resume anneal anneal-bg anneal-stop anneal-log anneal-status soup eval export-gguf smoke-test
+.PHONY: help check-env tokenizer shard add-shard anneal-shard train train-bg train-stop train-log train-status resume anneal anneal-bg anneal-stop anneal-log anneal-status soup eval export-gguf sft-mine sft-synth-dry sft-curate sft-train sft-dpo sft-eval sft-chat smoke-test
+
+ANNEAL_ENV = PLATEAU_CKPT="$(PLATEAU)" VOCAB_SIZE=$(VOCAB_SIZE) ANNEAL_STEPS=$(ANNEAL_STEPS) \
+	MICRO_BS=$(MICRO_BS) GRAD_ACCUM=$(GRAD_ACCUM) PEAK_LR=$(PEAK_LR) LOG_EVERY=$(LOG_EVERY) \
+	EVAL_EVERY=500 SAVE_EVERY=300 COOL_EVERY_MINS=$(COOL_EVERY_MINS) COOL_DURATION_SECS=$(COOL_DURATION_SECS) \
+	NUM_WORKERS=$(NUM_WORKERS) ANNEAL_BIN="$(ANNEAL_BIN)" VAL_BIN="$(VAL_BIN)" VAL_GLOB="$(VAL_GLOB)" \
+	ANNEAL_DIR="$(ANNEAL_DIR)" SOUP_DIR="$(SOUP_DIR)" HF_TOK_DIR="$(HF_TOK_DIR)" TOK_PREFIX="$(TOK_PREFIX)" \
+	LOG_DIR="$(LOG_DIR)" ANNEAL_LOG="$(ANNEAL_LOG)" ANNEAL_PID="$(ANNEAL_PID)"
+
+define stop_pid
+	@if [[ ! -f "$(1)" ]]; then \
+		echo "No PID file found at $(1)."; \
+	elif kill -0 "$$(cat "$(1)")" 2>/dev/null; then \
+		PID=$$(cat "$(1)"); \
+		echo "Sending SIGINT to $(2) PID $$PID (waiting for checkpoint save)..."; \
+		kill -INT "$$PID"; \
+		while kill -0 "$$PID" 2>/dev/null; do sleep 1; done; \
+		rm -f "$(1)"; \
+		echo "$(3)"; \
+	else \
+		echo "Process $$(cat "$(1)") is not running; removing stale PID file."; \
+		rm -f "$(1)"; \
+	fi
+endef
+
+define status_pid
+	@if [[ -f "$(1)" ]] && kill -0 "$$(cat "$(1)")" 2>/dev/null; then \
+		echo "Status: RUNNING (PID $$(cat "$(1)"))"; \
+	else \
+		echo "Status: STOPPED"; \
+	fi
+endef
 
 help:
 	@echo "Tamil-201M Makefile Targets (run inside ~/tamil-llm in WSL2):"
@@ -64,6 +100,13 @@ help:
 	@echo "  make soup                               Uniformly soup 3 annealed checkpoints in FP32"
 	@echo "  make eval [CKPT=...]                    Run stratified PPL/BPB + U+0B80-U+0BFF purity audit"
 	@echo "  make export-gguf [CKPT=...]             Run purity audit + export F16 & Q8_0 GGUF"
+	@echo "  make sft-mine                           Mine human Tamil dialogues (drama/novel/folklore)"
+	@echo "  make sft-synth-dry                      Dry-run closed-world synthesizer prompt & purity checks"
+	@echo "  make sft-curate [SFT_INPUT=...]         IFD + stratified DEITA curation & val decontamination"
+	@echo "  make sft-train                          Assistant-masked SFT with Anneal/train replay"
+	@echo "  make sft-dpo [DPO_PAIRS=...]            1-epoch length-normalized FP32 DPO polish"
+	@echo "  make sft-eval [SFT_EVAL_CKPT=...]       Run SFT purity & slop audit"
+	@echo "  make sft-chat [SFT_EVAL_CKPT=...]       Launch interactive Tamil CLI chat"
 	@echo "  make smoke-test                         Run quick end-to-end verification in /tmp/tamil_smoke"
 
 check-env:
@@ -109,36 +152,18 @@ train:
 	SAVE_DIR="$(SAVE_DIR)" LOG_DIR="$(LOG_DIR)" LOG_FILE="$(LOG_FILE)" PID_FILE="$(PID_FILE)" \
 	./scripts/run_pretrain.sh
 
-pretrain: train
-
 train-bg:
 	BG=1 $(MAKE) train
 
 train-stop:
-	@if [[ ! -f "$(PID_FILE)" ]]; then \
-		echo "No PID file found at $(PID_FILE)."; \
-	elif kill -0 "$$(cat "$(PID_FILE)")" 2>/dev/null; then \
-		PID=$$(cat "$(PID_FILE)"); \
-		echo "Sending SIGINT to training PID $$PID (waiting for checkpoint save)..."; \
-		kill -INT "$$PID"; \
-		while kill -0 "$$PID" 2>/dev/null; do sleep 1; done; \
-		rm -f "$(PID_FILE)"; \
-		echo "Training stopped cleanly. Latest checkpoint: $$(cat $(SAVE_DIR)/latest.txt 2>/dev/null || echo none)"; \
-	else \
-		echo "Process $$(cat "$(PID_FILE)") is not running; removing stale PID file."; \
-		rm -f "$(PID_FILE)"; \
-	fi
+	$(call stop_pid,$(PID_FILE),training,Training stopped cleanly. Latest checkpoint: $$(cat $(SAVE_DIR)/latest.txt 2>/dev/null || echo none))
 
 train-log:
 	@touch "$(LOG_FILE)"
 	tail -n 50 -f "$(LOG_FILE)"
 
 train-status:
-	@if [[ -f "$(PID_FILE)" ]] && kill -0 "$$(cat "$(PID_FILE)")" 2>/dev/null; then \
-		echo "Status: RUNNING (PID $$(cat "$(PID_FILE)"))"; \
-	else \
-		echo "Status: STOPPED"; \
-	fi
+	$(call status_pid,$(PID_FILE))
 	@echo "Latest checkpoint: $$(cat $(SAVE_DIR)/latest.txt 2>/dev/null || echo none)"
 	@if [[ -f "$(LOG_FILE)" ]]; then echo "--- Last 10 log lines ---"; tail -n 10 "$(LOG_FILE)"; fi
 
@@ -147,48 +172,20 @@ resume:
 	RESUME_FROM="$(CKPT)" $(MAKE) train
 
 anneal:
-	PLATEAU_CKPT="$(PLATEAU)" VOCAB_SIZE=$(VOCAB_SIZE) ANNEAL_STEPS=$(ANNEAL_STEPS) \
-	MICRO_BS=$(MICRO_BS) GRAD_ACCUM=$(GRAD_ACCUM) PEAK_LR=$(PEAK_LR) LOG_EVERY=$(LOG_EVERY) \
-	EVAL_EVERY=500 SAVE_EVERY=300 COOL_EVERY_MINS=$(COOL_EVERY_MINS) COOL_DURATION_SECS=$(COOL_DURATION_SECS) \
-	NUM_WORKERS=$(NUM_WORKERS) ANNEAL_BIN="$(ANNEAL_BIN)" VAL_BIN="$(VAL_BIN)" VAL_GLOB="$(VAL_GLOB)" \
-	ANNEAL_DIR="$(ANNEAL_DIR)" SOUP_DIR="$(SOUP_DIR)" HF_TOK_DIR="$(HF_TOK_DIR)" TOK_PREFIX="$(TOK_PREFIX)" \
-	LOG_DIR="$(LOG_DIR)" ANNEAL_LOG="$(ANNEAL_LOG)" ANNEAL_PID="$(ANNEAL_PID)" \
-	./scripts/run_anneal_and_soup.sh all 2>&1 | tee -i -a "$(ANNEAL_LOG)"
+	$(ANNEAL_ENV) ./scripts/run_anneal_and_soup.sh all 2>&1 | tee -i -a "$(ANNEAL_LOG)"
 
 anneal-bg:
-	BG=1 PLATEAU_CKPT="$(PLATEAU)" VOCAB_SIZE=$(VOCAB_SIZE) ANNEAL_STEPS=$(ANNEAL_STEPS) \
-	MICRO_BS=$(MICRO_BS) GRAD_ACCUM=$(GRAD_ACCUM) PEAK_LR=$(PEAK_LR) LOG_EVERY=$(LOG_EVERY) \
-	EVAL_EVERY=500 SAVE_EVERY=300 COOL_EVERY_MINS=$(COOL_EVERY_MINS) COOL_DURATION_SECS=$(COOL_DURATION_SECS) \
-	NUM_WORKERS=$(NUM_WORKERS) ANNEAL_BIN="$(ANNEAL_BIN)" VAL_BIN="$(VAL_BIN)" VAL_GLOB="$(VAL_GLOB)" \
-	ANNEAL_DIR="$(ANNEAL_DIR)" SOUP_DIR="$(SOUP_DIR)" HF_TOK_DIR="$(HF_TOK_DIR)" TOK_PREFIX="$(TOK_PREFIX)" \
-	LOG_DIR="$(LOG_DIR)" ANNEAL_LOG="$(ANNEAL_LOG)" ANNEAL_PID="$(ANNEAL_PID)" \
-	./scripts/run_anneal_and_soup.sh all
+	BG=1 $(ANNEAL_ENV) ./scripts/run_anneal_and_soup.sh all
 
 anneal-stop:
-	@if [[ ! -f "$(ANNEAL_PID)" ]]; then \
-		echo "No PID file found at $(ANNEAL_PID)."; \
-	elif kill -0 "$$(cat "$(ANNEAL_PID)")" 2>/dev/null; then \
-		PID=$$(cat "$(ANNEAL_PID)"); \
-		echo "Sending SIGINT to annealing PID $$PID (waiting for checkpoint save)..."; \
-		kill -INT "$$PID"; \
-		while kill -0 "$$PID" 2>/dev/null; do sleep 1; done; \
-		rm -f "$(ANNEAL_PID)"; \
-		echo "Annealing stopped cleanly."; \
-	else \
-		echo "Process $$(cat "$(ANNEAL_PID)") is not running; removing stale PID file."; \
-		rm -f "$(ANNEAL_PID)"; \
-	fi
+	$(call stop_pid,$(ANNEAL_PID),annealing,Annealing stopped cleanly.)
 
 anneal-log:
 	@touch "$(ANNEAL_LOG)"
 	tail -n 50 -f "$(ANNEAL_LOG)"
 
 anneal-status:
-	@if [[ -f "$(ANNEAL_PID)" ]] && kill -0 "$$(cat "$(ANNEAL_PID)")" 2>/dev/null; then \
-		echo "Status: RUNNING (PID $$(cat "$(ANNEAL_PID)"))"; \
-	else \
-		echo "Status: STOPPED"; \
-	fi
+	$(call status_pid,$(ANNEAL_PID))
 	@for s in 101 202 303; do \
 		echo "Seed $$s latest: $$(cat $(ANNEAL_DIR)/seed_$$s/latest.txt 2>/dev/null || echo none)"; \
 	done
@@ -208,6 +205,45 @@ eval:
 
 export-gguf:
 	./scripts/export_gguf.sh "$(or $(CKPT),$(SOUP_DIR))" "$(HF_TOK_DIR)" "$(EXPORT_DIR)" "$(LLAMA_CPP)"
+
+sft-mine:
+	$(PYTHON) -m src.sft.mine_dialogues \
+		--shards "$(TRAIN_GLOB)" \
+		--out "$(SFT_DIR)/01_mined.jsonl"
+
+sft-synth-dry:
+	$(PYTHON) -m src.sft.synthesize_dialogues \
+		--train-shards "$(TRAIN_GLOB)" \
+		--dry-run
+
+sft-curate:
+	$(PYTHON) -m src.sft.curate_sft \
+		--input "$(or $(SFT_INPUT),$(SFT_DIR)/01_mined.jsonl)" \
+		--output "$(SFT_DIR)/03_curated.jsonl" \
+		--base-ckpt "$(SOUP_DIR)" \
+		--tok-dir "$(HF_TOK_DIR)" \
+		--val-glob "$(VAL_GLOB)"
+
+sft-train:
+	$(PYTHON) -m src.sft.train_sft \
+		--base-ckpt "$(SOUP_DIR)" \
+		--tok-dir "$(HF_TOK_DIR)" \
+		--sft-jsonl "$(SFT_DIR)/03_curated.jsonl" \
+		--replay-bin "$(ANNEAL_BIN)" \
+		--replay-shards "$(TRAIN_GLOB)" \
+		--save-dir "$(SFT_CKPT)"
+
+sft-dpo:
+	$(PYTHON) -m src.sft.train_dpo \
+		--sft-ckpt "$(SFT_EVAL_CKPT)" \
+		--pairs-jsonl "$(DPO_PAIRS)" \
+		--save-dir "$(DPO_CKPT)"
+
+sft-eval:
+	$(PYTHON) -m src.sft.eval_sft --ckpt "$(SFT_EVAL_CKPT)"
+
+sft-chat:
+	$(PYTHON) -m src.sft.eval_sft --ckpt "$(SFT_EVAL_CKPT)" --chat
 
 smoke-test:
 	@set -e; \

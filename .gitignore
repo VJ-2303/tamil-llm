@@ -9,7 +9,7 @@ __pycache__/
 .venv*/
 venv/
 env/
-
+temp/
 # Datasets & binary shards (large files / archives)
 data/
 *.zip
@@ -34,6 +34,9 @@ logs/
 *.gguf
 *.log
 *.pid
+
+# Scratch / temporary research drops
+temp/
 
 # External tools
 llama.cpp/

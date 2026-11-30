@@ -24,9 +24,11 @@ Pretraining pipeline for a 201.38M-parameter (`201,377,280`) Tamil-only base lan
 │   ├── prepare_data.sh         # Trains tokenizer and builds train/val uint16 shards
 │   ├── run_pretrain.sh         # Stage-1 WSD launcher with auto-resume and logging
 │   ├── run_anneal_and_soup.sh  # 3-seed WSD cooldown, FP32 souping, and final evaluation
+│   ├── run_sft.sh              # Stage-3 end-to-end SFT pipeline (mine, curate, train, eval)
 │   └── export_gguf.sh          # Purity audit and llama.cpp F16 / Q8_0 export
 └── src/
     ├── config.py               # ModelSpec, reserved token IDs, Tamil script regex, blocklist
+    ├── utils.py                # Logging, zstd JSONL streaming, Tamil purity & anachronism checks
     ├── model.py                # Qwen3ForCausalLM builder and Liger-Kernel patching
     ├── train_tokenizer.py      # SentencePiece Unigram training and HF Unigram export
     ├── dataset.py              # uint16 binary sharding and multi-shard PackedUint16Dataset
@@ -36,7 +38,15 @@ Pretraining pipeline for a 201.38M-parameter (`201,377,280`) Tamil-only base lan
     ├── train_pretrain.py       # Pretraining / annealing loop (OOM backoff, SIGINT save, cooling pause)
     ├── soup_checkpoints.py     # Uniform FP32 weight averaging across 3 seeds
     ├── evaluate.py             # Stratified held-out PPL/BPB and U+0B80-U+0BFF purity audit
-    └── check_env.py            # CUDA, Triton/Liger, Muon, and shard verification
+    ├── check_env.py            # CUDA, Triton/Liger, Muon, and shard verification
+    └── sft/
+        ├── chat_format.py      # <|rsv0|>/<|rsv1|>/<|rsv2|> ChatML formatting, masking, purity
+        ├── mine_dialogues.py   # Multi-shard literary dialogue miner (drama/novel/folklore)
+        ├── synthesize_dialogues.py # Closed-world persona dialogue generator
+        ├── curate_sft.py       # Purity filter, val decontamination, IFD & stratified DEITA
+        ├── train_sft.py        # Assistant-masked SFT with replay buffer and Liger FLCE
+        ├── train_dpo.py        # Length-normalized FP32 DPO polish with frozen ref copy
+        └── eval_sft.py         # Tamil script purity / slop audit and interactive CLI chat
 ```
 
 Directories generated locally at runtime (`data/`, `tokenizer/`, `checkpoints/`, `logs/`, `exports/`) are excluded via `.gitignore`.
@@ -79,6 +89,13 @@ make anneal-log
 # 4. Evaluate or export to GGUF (requires llama.cpp built locally)
 make eval
 make export-gguf
+
+# 5. Stage-3 SFT (runs on souped checkpoint using trained <|rsv0|>/<|rsv1|>/<|rsv2|> tokens)
+make sft-mine
+make sft-curate
+make sft-train
+make sft-eval
+make sft-chat
 ```
 
 Common overrides: `VOCAB_SIZE=16384`, `MICRO_BS=4`, `GRAD_ACCUM=32`, `TOTAL_STEPS=6253`, `ANNEAL_STEPS=600`, `COOL_EVERY_MINS=30`, `COOL_DURATION_SECS=60`.

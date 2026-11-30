@@ -1,0 +1,45 @@
+# Byte-compiled / Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv*/
+venv/
+env/
+
+# Datasets & binary shards (large files / archives)
+data/
+*.zip
+*.tar.gz
+*.zst
+*.jsonl
+*.bin
+*.npy
+
+# Trained tokenizer artifacts
+tokenizer/
+*.model
+*.vocab
+
+# Checkpoints, weights, logs & exports
+checkpoints/
+exports/
+logs/
+*.safetensors
+*.pt
+*.pth
+*.gguf
+*.log
+*.pid
+
+# External tools
+llama.cpp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

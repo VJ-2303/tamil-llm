@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil-201M Core Cultural Foundation LLM — Master Engineering Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  Tier 3 Utilitarian Deep Research · Standalone Master Engineering Plan
+  Hero arrangement: answer-first headline + deck + 4-column hairline specification strip
+  Section order: Hero -> Model Architecture & Tokenizer -> Authoritative Core Tamil Corpus -> Data Engineering & 5-Layer Knowledge Bundles -> Execution Stack & WSD 3-Seed Training Protocol -> Base Evaluation & Purity Suite -> References
+  Fonts: Space Grotesk (headings), IBM Plex Sans (body), IBM Plex Mono (table headers, chart ticks, code & technical values)
+  Palette/Theme: Crisp Gallery White (#FFFFFF), Charcoal Ink (#111827), Slate Mute (#4B5563), Hairlines (#D1D5DB), Functional Accent Deep Cobalt Teal (#0E5A5A / AAA text #083D3D), Secondary Slate (#475569)
+  Image radius: 0px (inline SVG architectural & allocation visuals)
+  Emphasis moment: Answer-first headline + 4-column locked specification strip
+  Signature element: Full-bleed WSL2 RTX 2000 Ada 16 GB execution stack & dual Muon+AdamW band
+  Chart types: 5-Layer Structured Tamil Knowledge Bundle packed sequence diagram (SVG) + 16 GB VRAM live allocation bar (SVG)
+*/
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #2D3748;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #0E5A5A;
+  --accent-text: #083D3D;
+  --accent-2: #475569;
+  --band-bg: #F2F6F6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 56px clamp(24px, 9.5vw, 112px) 92px;
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(34px, 4.2vw, 50px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 24ch;
+}
+
+.deck {
+  margin-top: 18px;
+  font-size: 18.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+  margin-bottom: 16px;
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-top: 26px;
+  margin-bottom: 10px;
+}
+
+p {
+  color: var(--ink2);
+  margin-bottom: 15px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: #EBF2F2;
+  padding: 1px 5px;
+}
+
+pre {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: #FFFFFF;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 16px 0;
+  overflow-x: auto;
+  margin: 18px 0;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sec {
+  margin-top: 64px;
+  padding-top: 30px;
+  border-top: 1px solid var(--hair);
+}
+
+/* 4-column hairline specification strip */
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 34px;
+}
+
+.metric-item {
+  border-top: 2px solid var(--ink);
+  padding-top: 12px;
+}
+
+.metric-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+
+.metric-desc {
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--mute);
+}
+
+/* Open Tables (max 3) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 22px 0 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 14px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 14px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:last-child,
+thead th:last-child {
+  padding-right: 0;
+}
+
+td.num,
+th.num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.row-key td:first-child {
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+  color: var(--ink);
+}
+
+/* Lists */
+ul.clean-list,
+ol.clean-list {
+  list-style: none;
+  margin-top: 12px;
+  margin-bottom: 16px;
+}
+
+ul.clean-list li,
+ol.clean-list li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: 11px;
+  color: var(--ink2);
+}
+
+ul.clean-list li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+ol.clean-list {
+  counter-reset: step-counter;
+}
+
+ol.clean-list li::before {
+  counter-increment: step-counter;
+  content: counter(step-counter) ".";
+  position: absolute;
+  left: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+/* Open 2-column & 3-column strips */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 22px;
+}
+
+.col-rule {
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+
+/* Figures & SVGs */
+figure {
+  margin: 30px 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+
+figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--mute);
+  max-width: 78ch;
+}
+
+/* Full-bleed band (max 1) */
+.full-band {
+  margin-top: 56px;
+  margin-left: calc(-1 * clamp(24px, 9.5vw, 112px));
+  margin-right: calc(-1 * clamp(24px, 9.5vw, 112px));
+  padding: 44px clamp(24px, 9.5vw, 112px);
+  background: var(--band-bg);
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 30px;
+  margin-top: 20px;
+}
+
+.spec-cell {
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+}
+
+.spec-key {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+.spec-val {
+  font-size: 14.5px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* Pull Quote */
+blockquote.verdict-quote {
+  margin-top: 48px;
+  padding-left: 26px;
+  border-left: 3px solid var(--accent);
+  font-size: clamp(19px, 2.1vw, 24px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 58ch;
+}
+
+/* Sources */
+ol.sources-list {
+  list-style: none;
+  counter-reset: src-counter;
+  columns: 2;
+  column-gap: 38px;
+  margin-top: 16px;
+}
+
+ol.sources-list li {
+  position: relative;
+  padding-left: 32px;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--mute);
+  break-inside: avoid;
+}
+
+ol.sources-list li::before {
+  counter-increment: src-counter;
+  content: "[" counter(src-counter) "]";
+  position: absolute;
+  left: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--accent-text);
+}
+
+@media (max-width: 920px) {
+  .metric-strip,
+  .two-col,
+  .spec-grid {
+    grid-template-columns: 1fr;
+  }
+  ol.sources-list {
+    columns: 1;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tamil-201M Core Cultural Foundation LLM: Master Engineering Plan</h1>
+  <p class="deck">A complete, self-contained blueprint for pretraining a strictly <strong>100% Tamil-only, Tamil-culture-only base foundation model (201.38M parameters)</strong> from random initialization on a single <strong>RTX 2000 Ada 16 GB</strong> inside WSL2 (Ubuntu). Every layer—from script-isolated tokenization and 5-layer classical knowledge bundles to <code>Qwen3ForCausalLM</code>, native PyTorch <code>Muon</code>, and 3-seed WSD weight souping—is engineered for deep core Tamil linguistic understanding and cultural knowledge retention with zero outside languages, zero non-Tamil characters, and zero web crawls.</p>
+
+  <div class="metric-strip">
+    <div class="metric-item">
+      <div class="metric-val">201.38M</div>
+      <div class="metric-desc"><code>Qwen3ForCausalLM</code> deep-thin dense decoder: 30 layers, <code>d=768</code>, SwiGLU <code>2048</code>, 12Q/4KV GQA, per-head QK-RMSNorm.</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-val">16,384</div>
+      <div class="metric-desc">Pure SentencePiece Unigram vocab on NFC <code>U+0B80–U+0BFF</code> with <code>byte_fallback=false</code> and preserved poetic newlines.</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-val">2.0B–4.0B</div>
+      <div class="metric-desc">Total pretraining tokens (500M–1.0B unique × ≤4 epochs) anchored on CICT, TVA, Wikisource, and 5-layer ICLM bundles.</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-val">16 GB WSL2</div>
+      <div class="metric-desc">Native BF16 + <code>apply_liger_kernel_to_qwen3</code> + PyTorch 2.9 <code>Muon</code> + 3-seed WSD souping; native <code>llama.cpp</code> GGUF export.</div>
+    </div>
+  </div>
+</header>
+
+<section class="sec">
+  <h2>Model Architecture and Script-Isolated Tamil Tokenizer</h2>
+  <p class="measure">The foundation model uses <a href="https://arxiv.org/html/2505.09388v1" target="_blank" rel="noopener noreferrer"><code>Qwen3ForCausalLM</code></a>—a modern dense decoder-only Transformer with zero QKV biases, Pre-Norm RMSNorm, SwiGLU, RoPE, Grouped-Query Attention (GQA), tied input/output embeddings, and <strong>per-head QK-RMSNorm</strong>. Deep-and-thin aspect ratios (30 layers at <code>d=768</code>) maximize representational depth and reasoning capacity at ~200M parameters (<a href="https://arxiv.org/abs/2402.14905" target="_blank" rel="noopener noreferrer">MobileLLM, 2024</a>; <a href="https://arxiv.org/html/2502.02737v1" target="_blank" rel="noopener noreferrer">SmolLM2, 2025</a>), while per-head QK-RMSNorm stabilizes deep attention logits and maps 1:1 to native <a href="https://github.com/ggml-org/llama.cpp/blob/master/src/models/qwen3.cpp" target="_blank" rel="noopener noreferrer"><code>llama.cpp</code> (<code>qwen3.cpp</code>)</a> for GGUF inference.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Configuration Parameter</th>
+          <th>Exact Specification</th>
+          <th>Technical Rationale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-key">
+          <td><code>architectures</code></td>
+          <td class="num">Qwen3ForCausalLM</td>
+          <td>Standard dense decoder with per-head QK-RMSNorm; natively supported by Hugging Face Transformers, <a href="https://github.com/linkedin/Liger-Kernel/blob/main/src/liger_kernel/transformers/model/qwen3.py" target="_blank" rel="noopener noreferrer">Liger-Kernel</a>, and <code>llama.cpp</code>.</td>
+        </tr>
+        <tr>
+          <td><code>num_hidden_layers</code> / <code>hidden_size</code></td>
+          <td class="num">30 layers · 768</td>
+          <td>Deep-and-thin geometry proven to outperform wide shallow models by +2.7% to +4.3% at sub-billion scale (<a href="https://arxiv.org/abs/2402.14905" target="_blank" rel="noopener noreferrer">MobileLLM</a>).</td>
+        </tr>
+        <tr>
+          <td><code>intermediate_size</code></td>
+          <td class="num">2048 (SwiGLU)</td>
+          <td>Exact 8/3 × 768 SwiGLU expansion; clean multiple of 256 for Ada Lovelace Tensor Core utilization.</td>
+        </tr>
+        <tr>
+          <td><code>num_attention_heads</code> / <code>kv_heads</code></td>
+          <td class="num">12 Q / 4 KV (3:1 GQA)</td>
+          <td><code>head_dim = 64</code> aligned to FlashAttention-2 / PyTorch SDPA fast paths; cuts KV-cache memory by 3×.</td>
+        </tr>
+        <tr>
+          <td><code>vocab_size</code> / <code>tie_word_embeddings</code></td>
+          <td class="num">16,384 · True</td>
+          <td>Tied embeddings consume 12.58M params (<strong>6.2%</strong> of total), dedicating 188.79M params to Transformer layers plus 3,840 QK-RMSNorm weights (exact total: <strong>201,376,256</strong>).</td>
+        </tr>
+        <tr>
+          <td><code>rms_norm_eps</code> / <code>rope_theta</code></td>
+          <td class="num">1e-6 · 10000.0</td>
+          <td>Numerical stability for deep Pre-Norm + QK-RMSNorm at 2,048-token pretraining context length.</td>
+        </tr>
+        <tr class="row-key">
+          <td>Tokenizer Algorithm</td>
+          <td class="num">SentencePiece Unigram</td>
+          <td>Outperforms greedy BPE on agglutinative Dravidian morphology (<a href="https://arxiv.org/abs/2508.08424" target="_blank" rel="noopener noreferrer">Rethinking Tokenization, 2025</a>); ships as standard <code>tokenizer.model</code> with native GGUF compatibility.</td>
+        </tr>
+        <tr class="row-key">
+          <td>Script &amp; Poetry Flags</td>
+          <td class="num"><code>byte_fallback=false</code></td>
+          <td><code>--normalization_rule_name=identity</code> (post-NFC), <code>--character_coverage=1.0</code>, <code>--remove_extra_whitespaces=false</code> (preserves poetic line breaks <code>\n</code>, shown to correlate with accuracy in <a href="https://arxiv.org/html/2608.18062v1" target="_blank" rel="noopener noreferrer">TokEval, 2026</a>), and <code>--byte_fallback=false</code> (<a href="https://github.com/google/sentencepiece/blob/master/doc/options.md" target="_blank" rel="noopener noreferrer">SentencePiece Docs</a>) so zero Latin UTF-8 bytes exist in the vocabulary.</td>
+        </tr>
+        <tr>
+          <td>Reserved Control IDs</td>
+          <td class="num">IDs 0–6 locked</td>
+          <td><code>0:&lt;unk&gt;</code>, <code>1:&lt;s&gt;</code>, <code>2:&lt;/s&gt;</code>, <code>3:&lt;pad&gt;</code>, plus 3 reserved boundary tokens (<code>4–6</code>) registered at tokenizer creation so vocabulary IDs stay permanently fixed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Authoritative Core Tamil and Cultural Knowledge Corpus</h2>
+  <p class="measure">To build deep mastery of Tamil grammar (<em>ilakkaṇam</em>), classical literature, traditional arts, epigraphy, and natural cultural prose—with zero modern web pages or outside-world contamination—collect exclusively from vetted institutional and public-domain Tamil archives organized into two ingestion tracks.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Authoritative Portal</th>
+          <th>Verified Core Tamil &amp; Cultural Holdings</th>
+          <th>Format &amp; Ingestion Protocol</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-key">
+          <td><strong>Central Institute of Classical Tamil (CICT)</strong> — <a href="https://www.digitalarchives.cict.in/" target="_blank" rel="noopener noreferrer">Digital Archives</a> · <a href="https://library.cict.in/ebooks.html" target="_blank" rel="noopener noreferrer">41 E-Books</a></td>
+          <td><strong>41 classical texts</strong> (up to 600 CE); <strong>Tirukkural GT Corpus</strong> (133 chapters, CC BY 4.0, Zenodo DOI <code>10.5281/zenodo.21337086</code>); <strong>17 live lexical &amp; grammar tools</strong> including T. V. Gopal Iyer's <em>Tamil Grammatical Encyclopaedia</em> (<strong>14,252 entries, 6.28M+ chars</strong>), <em>Comprehensive Digital Encyclopaedia of Classical Tamil</em> (<strong>6,758 entries</strong>), <em>Tolkāppiyam</em> (1,607 nūṟpās + commentary), <em>Naṉṉūl</em>, <em>Tantiyalaṅkāram</em>, <em>Piṅkala Nigaṇṭu</em>, <em>Sēndan Tivākaram</em>, and <em>Tamiḻ Moḻi Akarāti</em>.</td>
+          <td><strong>Track 1 (Born-Digital Gold):</strong> JSONL, plain text, HTML/JSON, UTF-8 critical editions. Highest linguistic purity; serves as the clean seed for quality filters and structured grammar bundles.</td>
+        </tr>
+        <tr class="row-key">
+          <td><strong>Tamil Virtual Academy (TVA)</strong> — <a href="http://www.tamilvu.org/library/libindex.htm" target="_blank" rel="noopener noreferrer">Library Index</a> · <a href="http://www.tamilvu.org/ta/library-diccontnt-115053" target="_blank" rel="noopener noreferrer">Dictionaries</a></td>
+          <td><strong>432 typed UTF-8 HTML books</strong> plus structured degree/diploma modules spanning <em>Tolkāppiyam</em> (Nacciṉārkkiṉiyar), <em>Naṉṉūl Viruttiyurai</em>, Bhakti (<em>Tirumuṟai</em>), Folklore (<a href="https://www.tamilvu.org/ta/tags/%E0%AE%A8%E0%AE%BE%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AF%81%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AF%81%E0%AE%B1-%E0%AE%87%E0%AE%B2%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%BF%E0%AE%AF%E0%AE%AE%E0%AF%8D" target="_blank" rel="noopener noreferrer">நாட்டுப்புற இலக்கியம்</a>), and Tamil music/dance.</td>
+          <td><strong>Track 1 (Born-Digital Gold):</strong> Typed Unicode HTML/JSP with zero OCR corruption. Core anchor for structured cultural prose and grammar explanations.</td>
+        </tr>
+        <tr class="row-key">
+          <td><strong>Tamil Wikisource &amp; Project Madurai</strong> — <a href="https://dumps.wikimedia.org/tawikisource/20261101/" target="_blank" rel="noopener noreferrer"><code>tawikisource</code></a> · <a href="https://www.projectmadurai.org/pmworks.html" target="_blank" rel="noopener noreferrer"><code>pmworks.html</code></a></td>
+          <td>Proofread UTF-8 historical Tamil prose and dialogue: Kalki (<a href="https://ta.wikisource.org/wiki/%E0%AE%AA%E0%AF%8A%E0%AE%A9%E0%AF%8D%E0%AE%A9%E0%AE%BF%E0%AE%AF%E0%AE%BF%E0%AE%A9%E0%AF%8D_%E0%AE%9A%E0%AF%86%E0%AE%B2%E0%AF%8D%E0%AE%B5%E0%AE%A9%E0%AF%8D" target="_blank" rel="noopener noreferrer">பொன்னியின் செல்வன்</a>, <a href="https://ta.wikisource.org/wiki/%E0%AE%9A%E0%AE%BF%E0%AE%B5%E0%AE%95%E0%AE%BE%E0%AE%AE%E0%AE%BF%E0%AE%AF%E0%AE%BF%E0%AE%A9%E0%AF%8D_%E0%AE%9A%E0%AE%AA%E0%AE%A4%E0%AE%AE%E0%AF%8D" target="_blank" rel="noopener noreferrer">சிவகாமியின் சபதம்</a>, <a href="https://ta.wikisource.org/wiki/%E0%AE%AA%E0%AE%BE%E0%AE%B0%E0%AF%8D%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AE%BF%E0%AE%AA%E0%AE%A9%E0%AF%8D_%E0%AE%95%E0%AE%A9%E0%AE%B5%E0%AF%81" target="_blank" rel="noopener noreferrer">பார்த்திபன் கனவு</a>), U.V. Swaminatha Iyer (<em>என் சரித்திரம்</em>), Thiru. Vi. Ka., Parimelazhagar <em>urai</em>, Pammal Sambanda Mudaliar plays (excluding foreign adaptations), <em>தமிழ்ப் பழமொழிகள்</em>, and ~1,006 Project Madurai literary works.</td>
+          <td><strong>Track 1 (Born-Digital Gold):</strong> Bulk Wikimedia XML dump &amp; <code>pm_etexts/utf8/</code> HTML. Apply strict author/work-ID allowlist; strip English header blocks and exclude foreign translations.</td>
+        </tr>
+        <tr class="row-key">
+          <td><strong>Tamil Concordance &amp; Sorkuvai</strong> — <a href="http://tamilconcordance.in/" target="_blank" rel="noopener noreferrer"><code>tamilconcordance.in</code></a> · <a href="https://sorkuvai.com/" target="_blank" rel="noopener noreferrer"><code>sorkuvai.com</code></a></td>
+          <td>Prof. P. Pandiyaraja's word-split (<em>patam pirittal</em>) KWIC concordances across Tolkāppiyam, Sangam, Epics &amp; Bhakti (<a href="https://www.dinamani.com/weekly-supplements/tamilmani/2017/Mar/18/%E0%AE%A4%E0%AE%AE%E0%AE%BF%E0%AE%B4%E0%AF%8D-%E0%AE%87%E0%AE%B2%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AE%BF%E0%AE%AF%E0%AE%A4%E0%AF%8D-%E0%AE%A4%E0%AF%8A%E0%AE%9F%E0%AE%B0%E0%AE%9F%E0%AF%88%E0%AE%B5%E0%AF%81%E0%AE%95%E0%AE%B3%E0%AF%8D-2668583.html" target="_blank" rel="noopener noreferrer">Dinamani</a>); Sorkuvai's <strong>1,553,079 Tamil words</strong> and <em>Senthamizh Etymological Dictionary</em>.</td>
+          <td><strong>Track 1 (Lexical &amp; Sandhi Layer):</strong> Static UTF-8 HTML / dictionary entries. Strip English gloss columns in Sorkuvai; retain pure Tamil headwords, roots, and classical citations.</td>
+        </tr>
+        <tr>
+          <td><strong>Tamil Digital Library &amp; TNSDA Kalvettu</strong> — <a href="https://tamildigitallibrary.in/nationalisedbooks" target="_blank" rel="noopener noreferrer">TDL Nationalized</a> · <a href="https://tamildigitallibrary.in/article_list_view?cid=TWpBPUF0b1phdG96MHRvOQ--&act=VUE9PUF0b1phdG96MHRvOQ--&stype=" target="_blank" rel="noopener noreferrer">Kalvettu</a></td>
+          <td><strong>42,259 books</strong>, <strong>196 nationalized authors</strong> (Devaneya Pavanar, Tho. Paramasivan, Maraimalai Adigal, Bharathiyar), Siddha medicine, temple architecture, and TNSDA epigraphy volumes (including Feb 2026 <em>Tamil Nadu Kalvettugal</em> &amp; <em>Inscribed Potsherds</em>, <a href="https://www.thehindu.com/news/national/tamil-nadu/epigraphy-plays-a-vital-role-in-tracing-socio-political-cultural-history-thangam-thennarasu/article70619229.ece" target="_blank" rel="noopener noreferrer">The Hindu</a>).</td>
+          <td><strong>Track 2 (Perplexity-Gated Expansion):</strong> Scanned PDFs + <em>Tagavalaatruppadai</em> HTML. Ingest only pages that pass Dual-Track KenLM and fastText OCR quality gates.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Data Engineering Pipeline and 5-Layer Tamil Knowledge Bundles</h2>
+  <p class="measure">Maximizing core Tamil linguistic depth inside a 201M-parameter model requires four deterministic data-engineering stages: hard script/cultural gating, dual-track quality scoring, commentator-aware deduplication, and <strong>In-Context Pretraining (ICLM)</strong> structured packing (<a href="https://arxiv.org/abs/2310.10638" target="_blank" rel="noopener noreferrer">Shi et al., ICLR 2024</a>: +15% reading comprehension, +16% context faithfulness; <a href="https://arxiv.org/html/2312.17296v9" target="_blank" rel="noopener noreferrer">SPLiCe, AAAI 2025</a>).</p>
+
+  <figure>
+    <div class="fig-title">Packing five aligned Tamil knowledge layers inside one causal window teaches sandhi, semantics, and grammar simultaneously</div>
+    <svg viewBox="0 0 680 300" width="100%" role="img" aria-label="Diagram of a 2048-token packed pretraining sequence containing a 5-layer Structured Tamil Knowledge Bundle (Verse, Sandhi Split, Tamil Lexicon Gloss, Classical Urai Commentary, and BM25-linked Grammar Rule) with full causal attention inside the bundle and a hard EOS Intra-Document Causal Mask barrier before the next unrelated bundle.">
+      <rect x="20" y="36" width="640" height="174" fill="#F8FAFC" stroke="#111827" stroke-width="1.4"/>
+      <text x="20" y="24" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="500" fill="#111827">Packed 2,048-token sequence (FlashAttention-2 varlen / cu_seqlens)</text>
+
+      <rect x="34" y="52" width="468" height="114" fill="#FFFFFF" stroke="#0E5A5A" stroke-width="1.6"/>
+      <text x="44" y="71" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#083D3D">Logical Document 1: Full Causal Attention Across All 5 Aligned Layers</text>
+
+      <rect x="44" y="82" width="76" height="68" fill="#083D3D"/>
+      <text x="82" y="109" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">1. Verse</text>
+      <text x="82" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#CCFBF1">CICT / TVA</text>
+
+      <line x1="120" y1="116" x2="132" y2="116" stroke="#083D3D" stroke-width="1.5"/>
+
+      <rect x="132" y="82" width="82" height="68" fill="#0E5A5A"/>
+      <text x="173" y="109" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">2. Sandhi</text>
+      <text x="173" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#CCFBF1">Concord.</text>
+
+      <line x1="214" y1="116" x2="226" y2="116" stroke="#083D3D" stroke-width="1.5"/>
+
+      <rect x="226" y="82" width="84" height="68" fill="#1E293B"/>
+      <text x="268" y="109" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">3. Lexicon</text>
+      <text x="268" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#CBD5E1">Sorkuvai</text>
+
+      <line x1="310" y1="116" x2="322" y2="116" stroke="#083D3D" stroke-width="1.5"/>
+
+      <rect x="322" y="82" width="76" height="68" fill="#334155"/>
+      <text x="360" y="109" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">4. Urai</text>
+      <text x="360" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#E2E8F0">TVA / CICT</text>
+
+      <line x1="398" y1="116" x2="410" y2="116" stroke="#083D3D" stroke-width="1.5"/>
+
+      <rect x="410" y="82" width="82" height="68" fill="#475569"/>
+      <text x="451" y="109" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF">5. Grammar</text>
+      <text x="451" y="129" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#F1F5F9">BM25 Link</text>
+
+      <line x1="518" y1="44" x2="518" y2="204" stroke="#991B1B" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <rect x="502" y="174" width="32" height="22" fill="#991B1B"/>
+      <text x="518" y="189" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500" fill="#FFFFFF">&lt;/s&gt;</text>
+
+      <rect x="534" y="52" width="112" height="114" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+      <text x="590" y="96" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="#1E293B">Logical Doc 2</text>
+      <text x="590" y="116" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Next unrelated</text>
+      <text x="590" y="133" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Tamil bundle</text>
+
+      <text x="268" y="191" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#083D3D">Positions 0..k attend across verse, sandhi, lexicon, urai &amp; grammar</text>
+      <text x="590" y="191" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#991B1B">Zero cross-doc attn</text>
+
+      <text x="20" y="238" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#2D3748"><strong>Tamil Layer Order:</strong> (1) மூலம் (Verse) → (2) பதம் பிரித்தல் (Word-split) → (3) சொற்பொருள் (Tamil-only Gloss) → (4) உரை (Commentary) → (5) இலக்கணக் குறிப்பு (Tolkāppiyam / Naṉṉūl).</text>
+      <text x="20" y="260" font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#4B5563">Every token across all five layers belongs strictly to Unicode U+0B80–U+0BFF plus minimal punctuation and line breaks.</text>
+    </svg>
+    <figcaption>Grounded in <a href="https://arxiv.org/abs/2310.10638" target="_blank" rel="noopener noreferrer">In-Context Pretraining (ICLM, 2024)</a>, <a href="https://arxiv.org/html/2312.17296v9" target="_blank" rel="noopener noreferrer">BM25 SPLiCe (2025)</a>, and Intra-Document Causal Masking (<a href="https://arxiv.org/html/2510.09426" target="_blank" rel="noopener noreferrer">KORMo, 2025</a>; <a href="https://arxiv.org/html/2606.08476v1" target="_blank" rel="noopener noreferrer">FlashCP, 2026</a>).</figcaption>
+  </figure>
+
+  <div class="two-col">
+    <div class="col-rule">
+      <h3>Purity, Quality Filtering &amp; Deduplication</h3>
+      <ol class="clean-list">
+        <li><strong>Unicode NFC + Hard Script Gate:</strong> Normalize all text to NFC and reject any document or line containing characters outside <a href="http://www.unicode.org/Public/18.0.0/charts/PDF/U0B80.pdf" target="_blank" rel="noopener noreferrer"><code>U+0B80–U+0BFF</code></a>, whitespace/newlines, and basic punctuation. Apply an explicit anachronism blocklist to catch modern foreign loanwords (e.g., <code>கணினி</code>, <code>இணையம்</code>, <code>ஆங்கிலம்</code>, <code>ரோபோ</code>, <code>ஏஐ</code>).</li>
+        <li><strong>Dual-Track 5-Gram KenLM + Tamil fastText:</strong> Train a 5-gram Kneser-Ney KenLM on born-digital TVA + CICT prose with an 80th-percentile perplexity cutoff (<a href="https://arxiv.org/html/2403.06350v2" target="_blank" rel="noopener noreferrer">Sangraha, 2024</a>; <a href="https://arxiv.org/html/2511.10338v1" target="_blank" rel="noopener noreferrer">BhashaKritika, 2025</a>) plus a binary <a href="https://arxiv.org/pdf/2406.11794" target="_blank" rel="noopener noreferrer">DCLM fastText</a> classifier to purge OCR noise from Track 2 PDFs—while scoring classical Sangam/Bhakti verse on a separate track so archaic meter is preserved.</li>
+        <li><strong>Commentator-Aware 3-Stage Deduplication:</strong> Run SHA-256 exact dedup → <a href="https://github.com/huggingface/datatrove" target="_blank" rel="noopener noreferrer">DataTrove</a> MinHashLSH fuzzy dedup → <a href="https://arxiv.org/html/2303.09540v3" target="_blank" rel="noopener noreferrer">SemDeDup</a> (<code>ε ≤ 0.05</code>) <strong>grouped by commentator metadata</strong> so distinct classical <em>urai</em> traditions on the same verse (e.g., Parimelazhagar vs. Manakudavar) are both retained.</li>
+      </ol>
+    </div>
+    <div class="col-rule">
+      <h3>Source-Locked Base Prose Expansion (500M–1.0B Unique Tokens)</h3>
+      <p>Clean born-digital classical archives yield ~50M–150M unique Tamil tokens. To reach <strong>500M–1.0B unique tokens</strong> (training <strong>2.0B–4.0B total tokens at ≤4 epochs</strong>, respecting the <a href="https://arxiv.org/abs/2305.16264" target="_blank" rel="noopener noreferrer">Muennighoff et al., 2023</a> 4-epoch repetition ceiling and <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener noreferrer">Chinchilla</a> ~20 tokens/param ratio), apply two source-locked base-prose synthesis passes:</p>
+      <ul class="clean-list">
+        <li><strong>WRAP Document-Locked Rephrasing (<a href="https://arxiv.org/abs/2401.16380" target="_blank" rel="noopener noreferrer">Maini et al., 2024</a>):</strong> Rewrite 200–500 token chunks of dense classical verse + <em>urai</em> into clear, grammatical explanatory Tamil prose using strictly facts inside the provided chunk (~3× pretraining speedup).</li>
+        <li><strong>EntiGraph Cross-Entity Synthesis (<a href="https://arxiv.org/abs/2409.07431" target="_blank" rel="noopener noreferrer">Yang et al., 2024</a>):</strong> Pair 2–3 verified chunks sharing a Tamil cultural entity (e.g., <em>இராஜராஜ சோழன்</em>, <em>கண்ணகி</em>, <em>குறிஞ்சித் திணை</em>) and synthesize comparative Tamil prose so multi-hop cultural knowledge is stored directly in weights.</li>
+      </ul>
+      <p>Every synthetic output must pass the exact same automated <code>U+0B80–U+0BFF</code> + anachronism + MinHashLSH gate before entering training shards.</p>
+    </div>
+  </div>
+</section>
+
+<section class="full-band">
+  <h2>Execution Stack: WSL2 (Ubuntu) on RTX 2000 Ada 16 GB</h2>
+  <p class="measure">Execute the complete pretraining pipeline inside <strong>WSL2 (Ubuntu)</strong> on Windows 11 Pro for native CUDA <code>sm_89</code> wheels, upstream Triton, and FlashAttention-2 SDPA with zero custom C++ compilation.</p>
+
+  <div class="spec-grid">
+    <div class="spec-cell">
+      <div class="spec-key">Framework &amp; Kernels</div>
+      <div class="spec-val">Hugging Face <code>Trainer</code> + <code>AutoModelForCausalLM.from_config(Qwen3Config)</code> + <a href="https://github.com/linkedin/Liger-Kernel/blob/main/src/liger_kernel/transformers/model/qwen3.py" target="_blank" rel="noopener noreferrer"><code>apply_liger_kernel_to_qwen3</code></a> (fuses RMSNorm, RoPE, SwiGLU &amp; chunked cross-entropy: ~20% faster, ~60% less logit VRAM; <a href="https://arxiv.org/pdf/2410.10989" target="_blank" rel="noopener noreferrer">arXiv:2410.10989</a>).</div>
+    </div>
+    <div class="spec-cell">
+      <div class="spec-key">Precision, Attention &amp; Z-Loss</div>
+      <div class="spec-val">Native <code>bf16=True</code>, <code>attn_implementation="sdpa"</code> / FlashAttention-2 <code>varlen</code> intra-document boundary masking (<a href="https://pytorch.org/blog/pytorch2-2/" target="_blank" rel="noopener noreferrer">PyTorch 2.2+</a>), and training-only <strong>Z-loss (<code>1e-4</code>)</strong> (<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener noreferrer">OLMo 2</a>) to keep logits bounded.</div>
+    </div>
+    <div class="spec-cell">
+      <div class="spec-key">Dual Optimizer (Muon + AdamW)</div>
+      <div class="spec-val">PyTorch 2.9 native <a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Muon.html" target="_blank" rel="noopener noreferrer"><code>torch.optim.Muon</code></a> (<code>momentum=0.95</code>, <code>adjust_lr_fn="match_rms_adamw"</code>) on all 2D hidden matrices (<strong>1.35×–2.0×</strong> sample efficiency, <a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener noreferrer">Moonlight, 2025</a>) + <code>adamw_torch_fused</code> on embeddings &amp; 1D RMSNorms.</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>WSD Pretraining Curriculum, 3-Seed Souping and 16 GB VRAM Budget</h2>
+  <p class="measure">Training follows a <strong>Warmup-Stable-Decay (WSD)</strong> schedule (<a href="https://arxiv.org/abs/2404.06395" target="_blank" rel="noopener noreferrer">MiniCPM, 2024</a>; <a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener noreferrer">OLMo 2, 2025</a>). Because <code>adjust_lr_fn="match_rms_adamw"</code> rescales Muon updates to match AdamW's RMS magnitude (<a href="https://github.com/maxxxzdn/mosaic/blob/main/TRAINING.md" target="_blank" rel="noopener noreferrer">Mosaic</a>), both parameter groups share a clean, unified learning-rate schedule (peak <code>1.5e-3</code>, <code>weight_decay=0.1</code>, <code>max_grad_norm=1.0</code>).</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Phase</th>
+          <th>Token Budget</th>
+          <th>LR &amp; Batch Setup</th>
+          <th>Locked Corpus Composition</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-key">
+          <td><strong>1. WSD Warmup + Stable Plateau</strong></td>
+          <td class="num">1.7B–3.4B tok<br>(85% · ≤4 ep)</td>
+          <td>2,000-step linear warmup → flat <code>1.5e-3</code>; <code>seq_len=2048</code>; global batch <strong>262,144 tok</strong> (<code>bs=8 × accum=16</code>).</td>
+          <td><strong>35%</strong> Born-digital Tamil prose (Wikisource novels/biographies, TVA HTML, plays, proverbs) · <strong>25%</strong> 5-layer Structured Tamil Knowledge Bundles (CICT + Concordance + Sorkuvai + <em>urai</em>) · <strong>15%</strong> Raw classical verse &amp; gated TDL/Kalvettu · <strong>25%</strong> Source-locked WRAP/EntiGraph prose.</td>
+        </tr>
+        <tr class="row-key">
+          <td><strong>2. 3-Seed WSD Cooldown Annealing</strong></td>
+          <td class="num">3 × 300M–500M<br>(15% per seed)</td>
+          <td>Branch 3 independent runs from the end of Stage 1; linear / <code>1-sqrt</code> decay from <code>1.5e-3 → 0</code> with distinct data shuffles.</td>
+          <td>Upsample highest-purity core knowledge: <strong>45%</strong> 5-layer Structured Tamil Knowledge Bundles · <strong>40%</strong> Born-digital classical prose &amp; commentaries · <strong>15%</strong> High-density EntiGraph cross-entity syntheses.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Uniform Weight Soup &amp; GGUF Export</strong></td>
+          <td class="num">Zero extra FLOPs</td>
+          <td>Uniformly average the 3 annealed checkpoints (<a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener noreferrer">OLMo 2</a>), then export via <code>convert_hf_to_gguf.py</code>.</td>
+          <td>Produces the final base foundation checkpoint with measurably lower held-out perplexity and stronger closed-book cultural recall than any single cooldown run.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure>
+    <div class="fig-title">The 201.38M model uses only 3.22 GB of static VRAM, leaving wide activation headroom on a 16 GB RTX 2000 Ada</div>
+    <svg viewBox="0 0 680 226" width="100%" role="img" aria-label="Horizontal stacked VRAM allocation bar for Qwen3-201M on 16 GB GPU: 0.80 GB BF16 weights and gradients, 2.42 GB FP32 master and optimizer state, 8.2 GB activations and CUDA buffers at batch size 8 and sequence length 2048 with Liger-Kernel and SDPA, leaving 4.58 GB free headroom.">
+      <line x1="40" y1="52" x2="640" y2="52" stroke="#D1D5DB" stroke-width="1"/>
+      <line x1="40" y1="136" x2="640" y2="136" stroke="#111827" stroke-width="1.2"/>
+
+      <line x1="40" y1="52" x2="40" y2="142" stroke="#111827" stroke-width="1.2"/>
+      <line x1="190" y1="52" x2="190" y2="142" stroke="#D1D5DB" stroke-width="1"/>
+      <line x1="340" y1="52" x2="340" y2="142" stroke="#D1D5DB" stroke-width="1"/>
+      <line x1="490" y1="52" x2="490" y2="142" stroke="#D1D5DB" stroke-width="1"/>
+      <line x1="640" y1="52" x2="640" y2="142" stroke="#111827" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+      <!-- 37.5 px/GB -->
+      <rect x="40" y="72" width="30" height="44" fill="#111827"/>
+      <rect x="70" y="72" width="90.75" height="44" fill="#475569"/>
+      <rect x="160.75" y="72" width="307.5" height="44" fill="#0E5A5A"/>
+      <rect x="468.25" y="72" width="171.75" height="44" fill="#EBF2F2" stroke="#CBD5E1" stroke-width="1"/>
+
+      <text x="100" y="40" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="500" fill="#111827">Static: ≤3.22 GB</text>
+      <line x1="40" y1="46" x2="160" y2="46" stroke="#111827" stroke-width="1.2"/>
+
+      <text x="314" y="99" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="600" fill="#FFFFFF">Activations &amp; CUDA (~8.2 GB)</text>
+      <text x="554" y="99" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="13.5" font-weight="500" fill="#083D3D">Headroom (~4.6 GB)</text>
+
+      <text x="40" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">0 GB</text>
+      <text x="190" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">4 GB</text>
+      <text x="340" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">8 GB</text>
+      <text x="490" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#4B5563">12 GB</text>
+      <text x="640" y="162" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" fill="#111827">16 GB</text>
+
+      <rect x="40" y="190" width="12" height="12" fill="#111827"/>
+      <text x="58" y="201" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#2D3748">BF16 Weights+Grads (0.80 GB)</text>
+      <rect x="260" y="190" width="12" height="12" fill="#475569"/>
+      <text x="278" y="201" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#2D3748">Master+Optimizer (≤2.42 GB)</text>
+      <rect x="478" y="190" width="12" height="12" fill="#0E5A5A"/>
+      <text x="496" y="201" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#083D3D">Activations (Liger+SDPA)</text>
+    </svg>
+    <figcaption>Exact upper-bound static memory for 201,376,256 parameters (Muon stores only 1 momentum buffer per 2D hidden matrix, reducing static state further to ~2.5 GB). Activations are estimated for <code>micro_batch=8</code>, <code>seq_len=2048</code> with Liger chunked cross-entropy.</figcaption>
+  </figure>
+</section>
+
+<section class="sec">
+  <h2>Base Foundation Model Evaluation and Purity Verification Suite</h2>
+  <p class="measure">Per <a href="https://arxiv.org/html/2611.04215v1" target="_blank" rel="noopener noreferrer">Tokenizer Myths (2026)</a>, held-out perplexity or bits-per-byte (BPB) alone cannot verify linguistic mastery or factual accuracy. Track four automated, zero-contamination base evaluations every 2,000 steps using a strictly held-out 1% cultural split (separated at the <em>work/author</em> level so no verse or chapter leaks across train/eval):</p>
+
+  <div class="two-col">
+    <div class="col-rule">
+      <h3>1. Stratified Held-Out Perplexity &amp; BPB</h3>
+      <p>Log separate validation perplexity and BPB across four distinct Tamil registers: (a) historical narrative prose, (b) classical Sangam/epic verse, (c) classical <em>urai</em> commentary, and (d) grammatical treatises (<em>Tolkāppiyam</em>/<em>Naṉṉūl</em>). Divergence between train and held-out BPB immediately flags multi-epoch overfitting.</p>
+      <h3>2. Tamil Minimal-Pair Agreement Probes</h3>
+      <p>Inspired by MultiBLiMP in <a href="https://arxiv.org/html/2608.18062v1" target="_blank" rel="noopener noreferrer">TokEval (2026)</a>, score log-likelihood preference on 500 curated Tamil grammatical minimal pairs testing <em>tiṇai</em> (rational/irrational), <em>pāl</em> (gender/number), <em>eṇ/iṭam</em> subject-verb endings, and classical <em>puṇarcci</em> (sandhi) rules.</p>
+    </div>
+    <div class="col-rule">
+      <h3>3. Closed-Book Cultural Cloze Probes</h3>
+      <p>Evaluate next-token / short-span log-likelihood accuracy on 500 held-out cloze prompts covering Sangam <em>aiṉtiṇai</em> landscapes, Thirukkural couplet completions, historical Chola/Pandya/Chera cultural facts, and classical lexical definitions.</p>
+      <h3>4. Automated 0.00% Foreign-Script Audit</h3>
+      <p>Sample 10,000 unconstrained base completions (<code>temperature=0.8</code>) from Tamil prompts and assert that <strong>100.00% of decoded characters fall inside <code>U+0B80–U+0BFF</code></strong> plus allowed punctuation/newlines, with zero anachronistic blocklist hits.</p>
+    </div>
+  </div>
+
+  <blockquote class="verdict-quote">Execute in four sequential milestones: (1) ingest and clean Track 1 CICT/TVA/Wikisource/Concordance archives, (2) build the 16,384 Unigram tokenizer and 5-layer ICLM + WRAP/EntiGraph shards, (3) train Qwen3-201M in WSL2 with Muon + WSD + 3-seed souping, and (4) verify on the 4-pillar Core Tamil Evaluation Suite.</blockquote>
+</section>
+
+<section class="sec">
+  <h2>References</h2>
+  <ol class="sources-list">
+    <li><a href="https://arxiv.org/html/2505.09388v1" target="_blank" rel="noopener noreferrer">Qwen3 Technical Report — Architecture &amp; Per-Head QK-RMSNorm (2025)</a></li>
+    <li><a href="https://arxiv.org/abs/2501.00656" target="_blank" rel="noopener noreferrer">OLMo 2 — QK-Norm, Z-Loss &amp; 3-Seed WSD Model Souping (AI2, 2025)</a></li>
+    <li><a href="https://github.com/ggml-org/llama.cpp/blob/master/src/models/qwen3.cpp" target="_blank" rel="noopener noreferrer">llama.cpp Native Qwen3 GGUF Implementation (qwen3.cpp)</a></li>
+    <li><a href="https://github.com/linkedin/Liger-Kernel/blob/main/src/liger_kernel/transformers/model/qwen3.py" target="_blank" rel="noopener noreferrer">Liger-Kernel Native Qwen3 Patch (apply_liger_kernel_to_qwen3)</a></li>
+    <li><a href="https://arxiv.org/pdf/2410.10989" target="_blank" rel="noopener noreferrer">Liger Kernel: Efficient Triton Kernels for LLM Training (arXiv:2410.10989)</a></li>
+    <li><a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Muon.html" target="_blank" rel="noopener noreferrer">PyTorch 2.9 Native torch.optim.Muon Documentation</a></li>
+    <li><a href="https://arxiv.org/abs/2502.16982" target="_blank" rel="noopener noreferrer">Moonlight: Muon Is Scalable for LLM Training (Moonshot AI, 2025)</a></li>
+    <li><a href="https://github.com/maxxxzdn/mosaic/blob/main/TRAINING.md" target="_blank" rel="noopener noreferrer">Mosaic Training Guide — Muon match_rms_adamw LR Scaling</a></li>
+    <li><a href="https://arxiv.org/abs/2402.14905" target="_blank" rel="noopener noreferrer">MobileLLM: Optimizing Sub-billion Parameter Language Models (Liu et al., 2024)</a></li>
+    <li><a href="https://arxiv.org/html/2502.02737v1" target="_blank" rel="noopener noreferrer">SmolLM2: When Smol Goes Big (Allal et al., 2025)</a></li>
+    <li><a href="https://arxiv.org/abs/2404.06395" target="_blank" rel="noopener noreferrer">MiniCPM: Unveiling the Potential of Small LLMs with WSD (Hu et al., 2024)</a></li>
+    <li><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener noreferrer">Training Compute-Optimal LLMs / Chinchilla (Hoffmann et al., 2022)</a></li>
+    <li><a href="https://arxiv.org/abs/2305.16264" target="_blank" rel="noopener noreferrer">Scaling Data-Constrained Language Models (Muennighoff et al., 2023)</a></li>
+    <li><a href="https://arxiv.org/abs/2508.08424" target="_blank" rel="noopener noreferrer">Rethinking Tokenization for Rich Morphology (2025)</a></li>
+    <li><a href="https://github.com/google/sentencepiece/blob/master/doc/options.md" target="_blank" rel="noopener noreferrer">Google SentencePiece Training Options Reference</a></li>
+    <li><a href="http://www.unicode.org/Public/18.0.0/charts/PDF/U0B80.pdf" target="_blank" rel="noopener noreferrer">Unicode 18.0 Tamil Block Code Chart (U+0B80–U+0BFF)</a></li>
+    <li><a href="https://www.digitalarchives.cict.in/" target="_blank" rel="noopener noreferrer">Central Institute of Classical Tamil (CICT) — Digital Archives &amp; 17 Lexical Tools</a></li>
+    <li><a href="https://library.cict.in/ebooks.html" target="_blank" rel="noopener noreferrer">CICT — 41 Classical Tamil E-Books</a></li>
+    <li><a href="http://www.tamilvu.org/library/libindex.htm" target="_blank" rel="noopener noreferrer">Tamil Virtual Academy (TVA) — Structured Library Index</a></li>
+    <li><a href="https://dumps.wikimedia.org/tawikisource/20261101/" target="_blank" rel="noopener noreferrer">Wikimedia Tamil Wikisource Bulk Dump (tawikisource)</a></li>
+    <li><a href="https://www.projectmadurai.org/pmworks.html" target="_blank" rel="noopener noreferrer">Project Madurai Master Catalog (pmworks.html)</a></li>
+    <li><a href="http://tamilconcordance.in/" target="_blank" rel="noopener noreferrer">Tamil Concordance (Prof. P. Pandiyaraja)</a></li>
+    <li><a href="https://sorkuvai.com/" target="_blank" rel="noopener noreferrer">Sorkuvai — Tamil Etymological &amp; Terminology Treasury (1.55M Words)</a></li>
+    <li><a href="https://tamildigitallibrary.in/nationalisedbooks" target="_blank" rel="noopener noreferrer">Tamil Digital Library — Nationalized Books (196 Authors)</a></li>
+    <li><a href="https://www.thehindu.com/news/national/tamil-nadu/epigraphy-plays-a-vital-role-in-tracing-socio-political-cultural-history-thangam-thennarasu/article70619229.ece" target="_blank" rel="noopener noreferrer">The Hindu — TNSDA 2026 Epigraphy &amp; Inscribed Potsherds Volumes</a></li>
+    <li><a href="https://arxiv.org/abs/2310.10638" target="_blank" rel="noopener noreferrer">In-Context Pretraining / ICLM (Shi et al., ICLR 2024)</a></li>
+    <li><a href="https://arxiv.org/html/2312.17296v9" target="_blank" rel="noopener noreferrer">SPLiCe: Structured Packing via BM25 Retrieval (AAAI 2025)</a></li>
+    <li><a href="https://arxiv.org/abs/2401.16380" target="_blank" rel="noopener noreferrer">WRAP: Rephrasing the Web (Maini et al., 2024)</a></li>
+    <li><a href="https://arxiv.org/abs/2409.07431" target="_blank" rel="noopener noreferrer">Synthetic Continued Pretraining / EntiGraph (Yang et al., 2024)</a></li>
+    <li><a href="https://arxiv.org/html/2403.06350v2" target="_blank" rel="noopener noreferrer">IndicLLMSuite / Sangraha — KenLM Perplexity Filtering (Khan et al., 2024)</a></li>
+    <li><a href="https://arxiv.org/html/2511.10338v1" target="_blank" rel="noopener noreferrer">BhashaKritika — Indic KenLM Perplexity Gating (2025)</a></li>
+    <li><a href="https://arxiv.org/pdf/2406.11794" target="_blank" rel="noopener noreferrer">DataComp-LM / DCLM-Baseline fastText Filtering (Li et al., 2024)</a></li>
+    <li><a href="https://github.com/huggingface/datatrove" target="_blank" rel="noopener noreferrer">Hugging Face DataTrove — MinHashLSH Deduplication</a></li>
+    <li><a href="https://arxiv.org/html/2303.09540v3" target="_blank" rel="noopener noreferrer">SemDeDup: Semantic Deduplication (Abbas et al., 2023)</a></li>
+    <li><a href="https://pytorch.org/blog/pytorch2-2/" target="_blank" rel="noopener noreferrer">PyTorch 2.2 Native FlashAttention-2 SDPA Release</a></li>
+    <li><a href="https://arxiv.org/html/2608.18062v1" target="_blank" rel="noopener noreferrer">TokEval: A Tokenizer Evaluation Suite (2026)</a></li>
+    <li><a href="https://arxiv.org/html/2611.04215v1" target="_blank" rel="noopener noreferrer">Tokenizer Myths and Where To Find Them (2026)</a></li>
+  </ol>
+</section>
+
+</body>
+</html>

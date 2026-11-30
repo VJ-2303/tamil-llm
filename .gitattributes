@@ -1,0 +1,8 @@
+* text=auto
+
+# Keep Unix LF endings for WSL2 / Linux scripts and Makefile
+*.sh     text eol=lf
+Makefile text eol=lf
+*.py     text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
